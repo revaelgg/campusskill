@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CampusSkill</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 640px; margin: 0 auto; padding: 16px; }
+    nav { display: flex; gap: 12px; align-items: center; margin-bottom: 24px; }
+    input, select, textarea { display: block; width: 100%; margin: 4px 0 12px; padding: 8px; box-sizing: border-box; }
+    .error { color: #b00020; } .ok { color: #1b7f3b; }
+    .inline { display: inline; }
+  </style>
+</head>
+<body>
+  <nav>
+    <a href="/"><b>CampusSkill</b></a>
+    {% if user %}
+      <a href="/profile">{{ user.name }}</a>
+      <form class="inline" method="post" action="/logout"><button>Выйти</button></form>
+    {% else %}
+      <a href="/login">Вход</a>
+      <a href="/register">Регистрация</a>
+    {% endif %}
+  </nav>
+  {% block content %}{% endblock %}
+</body>
+</html>
