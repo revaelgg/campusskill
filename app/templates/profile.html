@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ user.name }}</h1>
+<p>{{ user.email }}</p>
+<h2>Профиль ментора</h2>
+{% if saved %}<p class="ok">Сохранено</p>{% endif %}
+{% set mp = user.mentor_profile %}
+<form method="post" action="/profile/mentor">
+  <label>Опыт
+    <textarea name="experience" rows="3">{{ mp.experience if mp else "" }}</textarea>
+  </label>
+  <label>Формат
+    <select name="format">
+      {% for value, label in [("both", "Онлайн и офлайн"), ("online", "Онлайн"), ("offline", "Офлайн")] %}
+        <option value="{{ value }}" {% if mp and mp.format == value %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Цена, ₽ (0 = бесплатно)
+    <input name="price" type="number" min="0" value="{{ mp.price if mp else 0 }}">
+  </label>
+  <p>Навыки:</p>
+  {% for s in skills %}
+    <label>
+      <input type="checkbox" name="skill_ids" value="{{ s.id }}"
+        style="display:inline;width:auto"
+        {% if mp and s in mp.skills %}checked{% endif %}>
+      {{ s.name }}
+    </label>
+
+  {% endfor %}
+  
+<button>Сохранить</button>
+</form>
+{% endblock %}
