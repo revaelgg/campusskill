@@ -9,6 +9,7 @@ from ..database import get_db
 from ..deps import current_user
 from ..models import Skill, Workshop
 from ..templating import templates
+from ..services import find_enrollment
 
 router = APIRouter()
 
@@ -90,5 +91,15 @@ def detail(request: Request, workshop_id: int, db: Session = Depends(get_db),
     workshop = db.get(Workshop, workshop_id)
     if not workshop:
         raise HTTPException(status_code=404, detail="Воркшоп не найден")
+    my = None
+    position = None
+    if user:
+        my = find_enrollment(db, workshop.id, user.id)
+        if my and my.status == "cancelled":
+            my = None
+        if my and my.status == "waitlist":
+            position = 1 + sum(
+                1 for e in workshop.enrollments
+                if e.status == "waitlist" and e.created_at < my.created_at)
     return templates.TemplateResponse(request, "workshop_detail.html", {
-        "user": user, "w": workshop})
+        "user": user, "w": workshop, "my": my, "position": position})

@@ -16,6 +16,21 @@
   <ol>{% for line in w.program.splitlines() if line.strip() %}<li>{{ line }}</li>{% endfor %}</ol>
 {% endif %}
 {% if w.requirements %}<h2>Что нужно</h2><p>{{ w.requirements }}</p>{% endif %}
+{% if not user %}
+  <p><a href="/login">Войдите</a>, чтобы записаться.</p>
+{% elif my and my.status == "confirmed" %}
+  <p class="ok">Вы записаны</p>
+  <form method="post" action="/workshops/{{ w.id }}/cancel"><button>Отменить запись</button></form>
+{% elif my and my.status == "waitlist" %}
+  <p class="warn">Вы в листе ожидания, место в очереди: {{ position }}</p>
+  <form method="post" action="/workshops/{{ w.id }}/cancel"><button>Выйти из листа ожидания</button></form>
+{% elif w.mentor_id == user.id %}
+  <p class="muted">Это ваш воркшоп</p>
+{% else %}
+  <form method="get" action="/workshops/{{ w.id }}/enroll">
+    <button>{{ "Записаться" if w.free_spots > 0 else "Встать в лист ожидания" }}</button>
+  </form>
+{% endif %}
 <div class="card">
   <b>{{ w.mentor.user.name }}</b>
   <p class="muted">{{ w.mentor.experience }}</p>
