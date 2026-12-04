@@ -1,5 +1,32 @@
 {% extends "base.html" %}
 {% block content %}
 <h1>Воркшопы от студентов</h1>
-<p>Каталог появится на следующем шаге.</p>
+<form method="get" action="/">
+  <select name="skill">
+    <option value="">Все навыки</option>
+    {% for s in skills %}
+      <option value="{{ s.id }}" {% if s.id == skill_id %}selected{% endif %}>{{ s.name }}</option>
+    {% endfor %}
+  </select>
+  <select name="fmt">
+    <option value="">Любой формат</option>
+    <option value="online" {% if fmt == "online" %}selected{% endif %}>Онлайн</option>
+    <option value="offline" {% if fmt == "offline" %}selected{% endif %}>Офлайн</option>
+  </select>
+  <label><input type="checkbox" name="free" value="1" style="display:inline;width:auto" {% if free %}checked{% endif %}> Только бесплатные</label>
+  
+
+  <button>Показать</button> <a href="/">Сбросить</a>
+</form>
+
+{% for w in workshops %}
+  <div class="card">
+    <h3><a href="/workshops/{{ w.id }}">{{ w.title }}</a></h3>
+    <p class="muted">{{ w.mentor.user.name }} · {{ w.starts_at.strftime("%d.%m.%Y %H:%M") }} · {{ "Онлайн" if w.format == "online" else "Офлайн" }} · {{ (w.price ~ " ₽") if w.price else "бесплатно" }}</p>
+    <p>{% for s in w.skills %}<span class="tag">{{ s.name }}</span> {% endfor %}</p>
+    <p>Свободно мест: {{ w.free_spots }}{% if w.avg_rating %} · ★ {{ w.avg_rating }}{% endif %}</p>
+  </div>
+{% else %}
+  <p>Подходящих воркшопов пока нет.</p>
+{% endfor %}
 {% endblock %}

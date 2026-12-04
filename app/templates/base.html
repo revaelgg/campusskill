@@ -10,12 +10,16 @@
     input, select, textarea { display: block; width: 100%; margin: 4px 0 12px; padding: 8px; box-sizing: border-box; }
     .error { color: #b00020; } .ok { color: #1b7f3b; }
     .inline { display: inline; }
+    .card { border: 1px solid #ddd; border-radius: 10px; padding: 12px 16px; margin-bottom: 12px; }
+    .tag { background: #e8e9fb; border-radius: 6px; padding: 1px 8px; font-size: 13px; }
+    .muted { color: #666; }
   </style>
 </head>
 <body>
   <nav>
     <a href="/"><b>CampusSkill</b></a>
     {% if user %}
+    {% if user.mentor_profile %}<a href="/workshops/new">Создать воркшоп</a>{% endif %}
       <a href="/profile">{{ user.name }}</a>
       <form class="inline" method="post" action="/logout"><button>Выйти</button></form>
     {% else %}

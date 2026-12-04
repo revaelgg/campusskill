@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+<p><a href="/">← Каталог</a></p>
+<h1>{{ w.title }}</h1>
+<p>{% for s in w.skills %}<span class="tag">{{ s.name }}</span> {% endfor %}</p>
+<p class="muted">
+  {{ w.starts_at.strftime("%d.%m.%Y %H:%M") }} · {{ w.duration_min }} мин ·
+  {{ "Онлайн" if w.format == "online" else "Офлайн" }} ·
+  {{ (w.price ~ " ₽") if w.price else "бесплатно" }}
+</p>
+<p>Свободно мест: {{ w.free_spots }} из {{ w.max_participants }}
+  {% if w.avg_rating %} · ★ {{ w.avg_rating }} ({{ w.reviews|length }}){% endif %}</p>
+<p>{{ w.description }}</p>
+{% if w.program %}
+  <h2>Программа</h2>
+  <ol>{% for line in w.program.splitlines() if line.strip() %}<li>{{ line }}</li>{% endfor %}</ol>
+{% endif %}
+{% if w.requirements %}<h2>Что нужно</h2><p>{{ w.requirements }}</p>{% endif %}
+<div class="card">
+  <b>{{ w.mentor.user.name }}</b>
+  <p class="muted">{{ w.mentor.experience }}</p>
+  <p>{% for s in w.mentor.skills %}<span class="tag">{{ s.name }}</span> {% endfor %}</p>
+</div>
+{% endblock %}
