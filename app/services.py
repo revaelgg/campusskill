@@ -3,7 +3,7 @@ from datetime import datetime
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from .models import Enrollment, User, Workshop
+from .models import Enrollment, Review, User, Workshop
 
 ACTIVE = ("confirmed", "waitlist")
 
@@ -54,4 +54,36 @@ def cancel(db: Session, enrollment: Enrollment) -> None:
             .order_by(Enrollment.created_at))
         if next_in_line and workshop.free_spots > 0:
             next_in_line.status = "confirmed"
+    db.commit()
+
+class ReviewError(Exception):
+    pass
+
+def set_attendance(db: Session, enrollment: Enrollment, present: bool) -> None:
+    workshop = enrollment.workshop
+    if workshop.starts_at > datetime.now():
+        raise EnrollmentError("Воркшоп ещё не начался")
+    if enrollment.status not in ("confirmed", "attended"):
+        raise EnrollmentError("Отметить можно только подтверждённых участников")
+    has_review = db.scalar(select(Review).where(
+        Review.workshop_id == workshop.id,
+        Review.user_id == enrollment.user_id))
+    if not present and has_review:
+        raise EnrollmentError("Участник уже оставил отзыв, отметку снять нельзя")
+    enrollment.status = "attended" if present else "confirmed"
+    db.commit()
+
+def add_review(db: Session, workshop: Workshop, user: User,
+               rating: int, text: str) -> None:
+    enrollment = find_enrollment(db, workshop.id, user.id)
+    if not enrollment or enrollment.status != "attended":
+        raise ReviewError("Отзыв можно оставить только после посещения воркшопа")
+    if not 1 <= rating <= 5:
+        raise ReviewError("Оценка должна быть от 1 до 5")
+    exists = db.scalar(select(Review).where(
+        Review.workshop_id == workshop.id, Review.user_id == user.id))
+    if exists:
+        raise ReviewError("Вы уже оставили отзыв")
+    db.add(Review(workshop_id=workshop.id, user_id=user.id,
+                  rating=rating, text=text.strip()))
     db.commit()
