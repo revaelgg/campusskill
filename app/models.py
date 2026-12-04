@@ -28,6 +28,11 @@ class User(Base):
     mentor_profile: Mapped[Optional["MentorProfile"]] = relationship(back_populates="user")
     enrollments: Mapped[list["Enrollment"]] = relationship(back_populates="user")
     reviews: Mapped[list["Review"]] = relationship(back_populates="user")
+    notifications: Mapped[list["Notification"]] = relationship()
+
+    @property
+    def unread_count(self) -> int:
+        return sum(1 for n in self.notifications if not n.is_read)
 
 class MentorProfile(Base):
     __tablename__ = "mentor_profiles"
@@ -108,3 +113,14 @@ class Review(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.now)
     workshop: Mapped[Workshop] = relationship(back_populates="reviews")
     user: Mapped[User] = relationship(back_populates="reviews")
+
+class Notification(Base):
+    __tablename__ = "notifications"
+    __table_args__ = (UniqueConstraint("user_id", "workshop_id", "kind"),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
+    workshop_id: Mapped[int] = mapped_column(ForeignKey("workshops.id"))
+    kind: Mapped[str] = mapped_column(String(20))  # reminder / promoted
+    text: Mapped[str] = mapped_column(String(300))
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.now)
+    is_read: Mapped[bool] = mapped_column(default=False)
