@@ -15,14 +15,18 @@
         <a href="/">Каталог</a>
         {% if user %}
           <a href="/my">Мои записи</a>
-          {% if user.mentor_profile %}<a href="/mentor">Кабинет ментора</a>{% endif %}
+          {% if user.mentor_profile %}<a href="/mentor">Кабинет</a>{% endif %}
         {% endif %}
       </nav>
       <div class="nav-right">
         {% if user %}
-          {% if user.mentor_profile %}<a href="/workshops/new">+ Воркшоп</a>{% endif %}
+          {% if user.mentor_profile %}
+            <a class="btn" href="/workshops/new">+ Воркшоп</a>
+          {% else %}
+            <a href="/profile">Стать ментором</a>
+          {% endif %}
           <a href="/notifications">Уведомления{% if user.unread_count %} <span class="badge">{{ user.unread_count }}</span>{% endif %}</a>
-          <a href="/profile">{{ user.name }}</a>
+          <a href="/profile">{{ user.name.split()[0] }}</a>
           <form class="inline" method="post" action="/logout"><button class="ghost">Выйти</button></form>
         {% else %}
           <a href="/login">Вход</a>
@@ -34,7 +38,5 @@
   <main class="container">
     {% block content %}{% endblock %}
   </main>
-</body>
-</html>
 </body>
 </html>
