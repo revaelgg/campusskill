@@ -9,6 +9,8 @@ from .database import Base, SessionLocal, engine
 from .notifications import send_due_reminders
 from .routers import auth, cabinet, enrollments, profile, workshops
 from .seed import seed_skills
+from pathlib import Path
+from fastapi.staticfiles import StaticFiles
 
 Base.metadata.create_all(bind=engine)
 with SessionLocal() as db:
@@ -40,6 +42,9 @@ app.include_router(profile.router)
 app.include_router(workshops.router)
 app.include_router(enrollments.router)
 app.include_router(cabinet.router)
+
+app.mount("/static", StaticFiles(directory=Path(__file__).parent / "static"),
+          name="static")
 
 @app.get("/health")
 def health():
