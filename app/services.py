@@ -4,6 +4,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from .models import Enrollment, Review, User, Workshop
+from .notification import notify 
 
 ACTIVE = ("confirmed", "waitlist")
 
@@ -54,6 +55,8 @@ def cancel(db: Session, enrollment: Enrollment) -> None:
             .order_by(Enrollment.created_at))
         if next_in_line and workshop.free_spots > 0:
             next_in_line.status = "confirmed"
+            notify(db, next_in_line.user_id, workshop, "promoted",
+                   f"Освободилось место на «{workshop.title}»: вы записаны")
     db.commit()
 
 class ReviewError(Exception):
