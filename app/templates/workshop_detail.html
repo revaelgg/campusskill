@@ -36,4 +36,14 @@
   <p class="muted">{{ w.mentor.experience }}</p>
   <p>{% for s in w.mentor.skills %}<span class="tag">{{ s.name }}</span> {% endfor %}</p>
 </div>
+<h2>Отзывы</h2>
+{% for r in w.reviews %}
+  <div class="card">
+    <span class="star">{{ "★" * r.rating }}{{ "☆" * (5 - r.rating) }}</span> <b>{{ r.user.name }}</b>
+    <p>{{ r.text }}</p>
+  </div>
+{% else %}
+  <p class="muted">Отзывов пока нет.</p>
+{% endfor %}
+{% if w.mentor.rating %}<p>Рейтинг ментора: <span class="star">★ {{ w.mentor.rating }}</span></p>{% endif %}
 {% endblock %}

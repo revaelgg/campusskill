@@ -14,12 +14,15 @@
     .tag { background: #e8e9fb; border-radius: 6px; padding: 1px 8px; font-size: 13px; }
     .muted { color: #666; }
     .warn { color: #9a5b00}
+    .star { color: #9a5b00}
   </style>
 </head>
 <body>
   <nav>
     <a href="/"><b>CampusSkill</b></a>
     {% if user %}
+    <a href="/my">Мои записи</a>
+    {% if user.mentor_profile %}<a href="/mentor">Кабинет ментора</a>{% endif %}
     {% if user.mentor_profile %}<a href="/workshops/new">Создать воркшоп</a>{% endif %}
       <a href="/profile">{{ user.name }}</a>
       <form class="inline" method="post" action="/logout"><button>Выйти</button></form>

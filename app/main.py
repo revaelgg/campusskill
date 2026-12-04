@@ -3,7 +3,7 @@ from starlette.middleware.sessions import SessionMiddleware
 
 from . import models
 from .database import Base, SessionLocal, engine
-from .routers import auth, profile, workshops, enrollments
+from .routers import auth, profile, workshops, enrollments, cabinet
 from .seed import seed_skills
 
 Base.metadata.create_all(bind=engine)
@@ -16,6 +16,7 @@ app.include_router(auth.router)
 app.include_router(profile.router)
 app.include_router(workshops.router)
 app.include_router(enrollments.router)
+app.include_router(cabinet.router)
 
 @app.get("/health")
 def health():
