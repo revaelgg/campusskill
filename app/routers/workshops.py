@@ -101,5 +101,12 @@ def detail(request: Request, workshop_id: int, db: Session = Depends(get_db),
             position = 1 + sum(
                 1 for e in workshop.enrollments
                 if e.status == "waitlist" and e.created_at < my.created_at)
+            skill_ids = [s.id for s in workshop.skills]
+    similar = db.scalars(
+        select(Workshop)
+        .where(Workshop.id != workshop.id,
+               Workshop.starts_at >= datetime.now(),
+               Workshop.skills.any(Skill.id.in_(skill_ids)))
+        .order_by(Workshop.starts_at).limit(3)).all()
     return templates.TemplateResponse(request, "workshop_detail.html", {
         "user": user, "w": workshop, "my": my, "position": position})

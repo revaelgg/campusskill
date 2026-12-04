@@ -46,4 +46,13 @@
   <p class="muted">Отзывов пока нет.</p>
 {% endfor %}
 {% if w.mentor.rating %}<p>Рейтинг ментора: <span class="star">★ {{ w.mentor.rating }}</span></p>{% endif %}
+{% if similar %}
+  <h2>Похожие воркшопы</h2>
+  {% for s in similar %}
+    <div class="card">
+      <a href="/workshops/{{ s.id }}">{{ s.title }}</a>
+      <p class="muted">{{ s.starts_at.strftime("%d.%m.%Y %H:%M") }} · {{ s.mentor.user.name }}</p>
+    </div>
+  {% endfor %}
+{% endif %}
 {% endblock %}
