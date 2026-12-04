@@ -1,17 +1,40 @@
+import asyncio
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from starlette.middleware.sessions import SessionMiddleware
 
 from . import models
 from .database import Base, SessionLocal, engine
-from .routers import auth, profile, workshops, enrollments, cabinet
+from .notifications import send_due_reminders
+from .routers import auth, cabinet, enrollments, profile, workshops
 from .seed import seed_skills
 
 Base.metadata.create_all(bind=engine)
 with SessionLocal() as db:
     seed_skills(db)
 
-app = FastAPI(title="CampusSkill")
+def run_reminders() -> None:
+    with SessionLocal() as db:
+        send_due_reminders(db)
+
+async def reminder_loop() -> None:
+    while True:
+        try:
+            await asyncio.to_thread(run_reminders)
+        except Exception as e:
+            print("Reminder error:", e)
+        await asyncio.sleep(60)
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    task = asyncio.create_task(reminder_loop())
+    yield
+    task.cancel()
+
+app = FastAPI(title="CampusSkill", lifespan=lifespan)
 app.add_middleware(SessionMiddleware, secret_key="change-me-in-production")
+
 app.include_router(auth.router)
 app.include_router(profile.router)
 app.include_router(workshops.router)
