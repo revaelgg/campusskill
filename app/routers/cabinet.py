@@ -24,9 +24,17 @@ def my_cabinet(request: Request, msg: str = "", user=Depends(current_user)):
                 and e.workshop.starts_at >= now]
     history = [e for e in rows if e.status in ("confirmed", "attended")
                and e.workshop.starts_at < now]
+
+    progress: dict[str, int] = {}
+    for e in rows:
+        if e.status == "attended":
+            for s in e.workshop.skills:
+                progress[s.name] = progress.get(s.name, 0) + 1
+
     return templates.TemplateResponse(request, "my.html", {
         "user": user, "upcoming": upcoming, "history": history,
-        "my_reviews": {r.workshop_id: r for r in user.reviews}, "msg": msg})
+        "my_reviews": {r.workshop_id: r for r in user.reviews},
+        "progress": progress, "msg": msg})
 
 @router.get("/mentor")
 def mentor_cabinet(request: Request, msg: str = "", user=Depends(current_user)):
@@ -67,3 +75,17 @@ def review(workshop_id: int, rating: int = Form(...), text: str = Form(""),
     except ReviewError as e:
         return RedirectResponse("/my?msg=" + quote(str(e)), status_code=303)
     return RedirectResponse("/my", status_code=303)
+
+@router.get("/notifications")
+def notifications(request: Request, db: Session = Depends(get_db),
+                  user=Depends(current_user)):
+    if not user:
+        return RedirectResponse("/login", status_code=303)
+    items = sorted(user.notifications, key=lambda n: n.created_at, reverse=True)
+    unread = {n.id for n in items if not n.is_read}
+    response = templates.TemplateResponse(request, "notifications.html", {
+        "user": user, "items": items, "unread": unread})
+    for n in items:
+        n.is_read = True
+    db.commit()
+    return response

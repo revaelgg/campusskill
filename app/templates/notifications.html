@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Уведомления</h1>
+{% for n in items %}
+  <div class="card">
+    {% if n.id in unread %}<b>Новое</b>{% endif %}
+    <p>{{ n.text }}</p>
+    <p class="muted">{{ n.created_at.strftime("%d.%m.%Y %H:%M") }} · <a href="/workshops/{{ n.workshop_id }}">К воркшопу</a></p>
+  </div>
+{% else %}
+  <p class="muted">Уведомлений пока нет.</p>
+{% endfor %}
+{% endblock %}

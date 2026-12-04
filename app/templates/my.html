@@ -38,4 +38,14 @@
 {% else %}
   <p class="muted">Здесь появятся воркшопы, которые вы посетили.</p>
 {% endfor %}
+<h2>Прогресс по навыкам</h2>
+{% for name, count in progress.items() %}
+  <div class="card">
+    <b>{{ name }}</b> · {{ "Практик" if count >= 3 else "Новичок" }}
+    <p class="muted">Посещено воркшопов: {{ count }} из 3 до уровня «Практик»</p>
+    <progress max="3" value="{{ [count, 3]|min }}" style="width:100%"></progress>
+  </div>
+{% else %}
+  <p class="muted">Прогресс появится после первого посещённого воркшопа.</p>
+{% endfor %}
 {% endblock %}

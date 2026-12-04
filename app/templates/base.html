@@ -21,6 +21,7 @@
   <nav>
     <a href="/"><b>CampusSkill</b></a>
     {% if user %}
+    <a href="/notifications">Уведомления{% if user.unread_count %} ({{ user.unread_count }}){% endif %}</a>
     <a href="/my">Мои записи</a>
     {% if user.mentor_profile %}<a href="/mentor">Кабинет ментора</a>{% endif %}
     {% if user.mentor_profile %}<a href="/workshops/new">Создать воркшоп</a>{% endif %}
