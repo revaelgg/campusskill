@@ -2,39 +2,50 @@
 {% block content %}
 <h1>Кабинет ментора</h1>
 <p>Рейтинг:
-  {% if mentor.rating %}<span class="star">★ {{ mentor.rating }}</span> ({{ mentor.reviews_count }} отзывов)
-  {% else %}пока нет оценок{% endif %}
+  {% if mentor.rating %}
+    <span class="star">★ {{ mentor.rating }}</span>
+    <span class="muted">({{ mentor.reviews_count }} отзывов)</span>
+  {% else %}
+    <span class="muted">пока нет оценок</span>
+  {% endif %}
 </p>
 {% if msg %}<p class="error">{{ msg }}</p>{% endif %}
-<p><a href="/workshops/new">Создать воркшоп</a></p>
+<p><a class="btn" href="/workshops/new">Создать воркшоп</a></p>
+
 {% for w in workshops %}
   {% set past = w.starts_at < now %}
   <div class="card">
     <h3><a href="/workshops/{{ w.id }}">{{ w.title }}</a></h3>
     <p class="muted">{{ w.starts_at.strftime("%d.%m.%Y %H:%M") }} · записано {{ w.confirmed_count }} из {{ w.max_participants }}</p>
+
     {% for e in w.enrollments if e.status != "cancelled" %}
-      <div>
-        {{ e.user.name }} ·
-        {% if e.status == "waitlist" %}лист ожидания
-        {% elif e.status == "attended" %}
-          <span class="ok">был</span>
-          {% if past %}
-            <form class="inline" method="post" action="/mentor/attendance/{{ e.id }}">
-              <input type="hidden" name="present" value="0"><button>Снять отметку</button>
-            </form>
+      <div class="row">
+        <span>
+          {{ e.user.name }} ·
+          {% if e.status == "waitlist" %}
+            <span class="warn">лист ожидания</span>
+          {% elif e.status == "attended" %}
+            <span class="ok">был</span>
+          {% else %}
+            записан
           {% endif %}
-        {% else %}
-          записан
-          {% if past %}
-            <form class="inline" method="post" action="/mentor/attendance/{{ e.id }}">
-              <input type="hidden" name="present" value="1"><button>Отметить, что был</button>
-            </form>
-          {% endif %}
+        </span>
+        {% if past and e.status == "attended" %}
+          <form class="inline" method="post" action="/mentor/attendance/{{ e.id }}">
+            <input type="hidden" name="present" value="0">
+            <button class="ghost">Снять отметку</button>
+          </form>
+        {% elif past and e.status == "confirmed" %}
+          <form class="inline" method="post" action="/mentor/attendance/{{ e.id }}">
+            <input type="hidden" name="present" value="1">
+            <button>Отметить, что был</button>
+          </form>
         {% endif %}
       </div>
     {% else %}
       <p class="muted">Записей пока нет.</p>
     {% endfor %}
+
     {% if w.reviews %}
       <h4>Отзывы</h4>
       {% for r in w.reviews %}
@@ -43,6 +54,6 @@
     {% endif %}
   </div>
 {% else %}
-  <p>Вы пока не создали ни одного воркшопа.</p>
+  <p class="muted">Вы пока не создали ни одного воркшопа.</p>
 {% endfor %}
 {% endblock %}

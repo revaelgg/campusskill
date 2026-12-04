@@ -2,13 +2,20 @@
 {% block content %}
 <h1>Мои записи</h1>
 {% if msg %}<p class="error">{{ msg }}</p>{% endif %}
+
 <h2>Предстоящие</h2>
 {% for e in upcoming %}
   <div class="card">
     <h3><a href="/workshops/{{ e.workshop.id }}">{{ e.workshop.title }}</a></h3>
     <p class="muted">{{ e.workshop.starts_at.strftime("%d.%m.%Y %H:%M") }} · {{ "Онлайн" if e.workshop.format == "online" else "Офлайн" }}</p>
-    {% if e.status == "confirmed" %}<p class="ok">Запись подтверждена</p>{% else %}<p class="warn">Лист ожидания</p>{% endif %}
-    <form method="post" action="/workshops/{{ e.workshop.id }}/cancel"><button>Отменить</button></form>
+    {% if e.status == "confirmed" %}
+      <p class="ok">Запись подтверждена</p>
+    {% else %}
+      <p class="warn">Лист ожидания</p>
+    {% endif %}
+    <form method="post" action="/workshops/{{ e.workshop.id }}/cancel">
+      <button class="ghost">Отменить</button>
+    </form>
   </div>
 {% else %}
   <p class="muted">Предстоящих записей нет. <a href="/">Выберите воркшоп в каталоге.</a></p>
@@ -38,12 +45,16 @@
 {% else %}
   <p class="muted">Здесь появятся воркшопы, которые вы посетили.</p>
 {% endfor %}
+
 <h2>Прогресс по навыкам</h2>
 {% for name, count in progress.items() %}
   <div class="card">
-    <b>{{ name }}</b> · {{ "Практик" if count >= 3 else "Новичок" }}
+    <div class="row">
+      <b>{{ name }}</b>
+      <span class="{{ 'ok' if count >= 3 else 'muted' }}">{{ "Практик" if count >= 3 else "Новичок" }}</span>
+    </div>
     <p class="muted">Посещено воркшопов: {{ count }} из 3 до уровня «Практик»</p>
-    <progress max="3" value="{{ [count, 3]|min }}" style="width:100%"></progress>
+    <progress max="3" value="{{ [count, 3]|min }}"></progress>
   </div>
 {% else %}
   <p class="muted">Прогресс появится после первого посещённого воркшопа.</p>

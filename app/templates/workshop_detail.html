@@ -2,50 +2,74 @@
 {% block content %}
 <p><a href="/">← Каталог</a></p>
 <h1>{{ w.title }}</h1>
-<p>{% for s in w.skills %}<span class="tag">{{ s.name }}</span> {% endfor %}</p>
-<p class="muted">
-  {{ w.starts_at.strftime("%d.%m.%Y %H:%M") }} · {{ w.duration_min }} мин ·
-  {{ "Онлайн" if w.format == "online" else "Офлайн" }} ·
-  {{ (w.price ~ " ₽") if w.price else "бесплатно" }}
-</p>
-<p>Свободно мест: {{ w.free_spots }} из {{ w.max_participants }}
-  {% if w.avg_rating %} · ★ {{ w.avg_rating }} ({{ w.reviews|length }}){% endif %}</p>
+<p>{% for s in w.skills %}<span class="tag">{{ s.name }}</span>{% endfor %}</p>
+
+<div class="card">
+  <div class="row">
+    <span class="muted">
+      {{ w.starts_at.strftime("%d.%m.%Y %H:%M") }} · {{ w.duration_min }} мин ·
+      {{ "Онлайн" if w.format == "online" else "Офлайн" }}
+    </span>
+    <b>{{ (w.price ~ " ₽") if w.price else "Бесплатно" }}</b>
+  </div>
+  <p>Свободно мест: {{ w.free_spots }} из {{ w.max_participants }}
+    {% if w.avg_rating %} · <span class="star">★ {{ w.avg_rating }}</span>
+      <span class="muted">({{ w.reviews|length }})</span>{% endif %}</p>
+
+  {% if not user %}
+    <p><a href="/login">Войдите</a>, чтобы записаться.</p>
+  {% elif my and my.status == "confirmed" %}
+    <p class="ok">Вы записаны</p>
+    <form method="post" action="/workshops/{{ w.id }}/cancel">
+      <button class="ghost">Отменить запись</button>
+    </form>
+  {% elif my and my.status == "waitlist" %}
+    <p class="warn">Вы в листе ожидания, место в очереди: {{ position }}</p>
+    <form method="post" action="/workshops/{{ w.id }}/cancel">
+      <button class="ghost">Выйти из листа ожидания</button>
+    </form>
+  {% elif w.mentor_id == user.id %}
+    <p class="muted">Это ваш воркшоп</p>
+  {% else %}
+    <form method="get" action="/workshops/{{ w.id }}/enroll">
+      <button>{{ "Записаться" if w.free_spots > 0 else "Встать в лист ожидания" }}</button>
+    </form>
+  {% endif %}
+</div>
+
 <p>{{ w.description }}</p>
+
 {% if w.program %}
   <h2>Программа</h2>
   <ol>{% for line in w.program.splitlines() if line.strip() %}<li>{{ line }}</li>{% endfor %}</ol>
 {% endif %}
-{% if w.requirements %}<h2>Что нужно</h2><p>{{ w.requirements }}</p>{% endif %}
-{% if not user %}
-  <p><a href="/login">Войдите</a>, чтобы записаться.</p>
-{% elif my and my.status == "confirmed" %}
-  <p class="ok">Вы записаны</p>
-  <form method="post" action="/workshops/{{ w.id }}/cancel"><button>Отменить запись</button></form>
-{% elif my and my.status == "waitlist" %}
-  <p class="warn">Вы в листе ожидания, место в очереди: {{ position }}</p>
-  <form method="post" action="/workshops/{{ w.id }}/cancel"><button>Выйти из листа ожидания</button></form>
-{% elif w.mentor_id == user.id %}
-  <p class="muted">Это ваш воркшоп</p>
-{% else %}
-  <form method="get" action="/workshops/{{ w.id }}/enroll">
-    <button>{{ "Записаться" if w.free_spots > 0 else "Встать в лист ожидания" }}</button>
-  </form>
+
+{% if w.requirements %}
+  <h2>Что нужно</h2>
+  <p>{{ w.requirements }}</p>
 {% endif %}
+
+<h2>Ментор</h2>
 <div class="card">
   <b>{{ w.mentor.user.name }}</b>
   <p class="muted">{{ w.mentor.experience }}</p>
-  <p>{% for s in w.mentor.skills %}<span class="tag">{{ s.name }}</span> {% endfor %}</p>
+  <p>{% for s in w.mentor.skills %}<span class="tag">{{ s.name }}</span>{% endfor %}</p>
+  {% if w.mentor.rating %}
+    <p>Рейтинг ментора: <span class="star">★ {{ w.mentor.rating }}</span></p>
+  {% endif %}
 </div>
+
 <h2>Отзывы</h2>
 {% for r in w.reviews %}
   <div class="card">
-    <span class="star">{{ "★" * r.rating }}{{ "☆" * (5 - r.rating) }}</span> <b>{{ r.user.name }}</b>
+    <span class="star">{{ "★" * r.rating }}{{ "☆" * (5 - r.rating) }}</span>
+    <b>{{ r.user.name }}</b>
     <p>{{ r.text }}</p>
   </div>
 {% else %}
   <p class="muted">Отзывов пока нет.</p>
 {% endfor %}
-{% if w.mentor.rating %}<p>Рейтинг ментора: <span class="star">★ {{ w.mentor.rating }}</span></p>{% endif %}
+
 {% if similar %}
   <h2>Похожие воркшопы</h2>
   {% for s in similar %}
