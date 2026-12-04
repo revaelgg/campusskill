@@ -1,7 +1,8 @@
 {% extends "base.html" %}
 {% block content %}
 <h1>Воркшопы от студентов</h1>
-<form method="get" action="/">
+<p class="muted lead">Учитесь у однокурсников и делитесь своими навыками</p>
+<form class="filters" method="get" action="/">
   <select name="skill">
     <option value="">Все навыки</option>
     {% for s in skills %}
@@ -13,20 +14,23 @@
     <option value="online" {% if fmt == "online" %}selected{% endif %}>Онлайн</option>
     <option value="offline" {% if fmt == "offline" %}selected{% endif %}>Офлайн</option>
   </select>
-  <label><input type="checkbox" name="free" value="1" style="display:inline;width:auto" {% if free %}checked{% endif %}> Только бесплатные</label>
-  
-
-  <button>Показать</button> <a href="/">Сбросить</a>
+  <label><input type="checkbox" name="free" value="1" {% if free %}checked{% endif %}> Только бесплатные</label>
+  <button>Показать</button>
+  <a href="/">Сбросить</a>
 </form>
-
-{% for w in workshops %}
-  <div class="card">
-    <h3><a href="/workshops/{{ w.id }}">{{ w.title }}</a></h3>
-    <p class="muted">{{ w.mentor.user.name }} · {{ w.starts_at.strftime("%d.%m.%Y %H:%M") }} · {{ "Онлайн" if w.format == "online" else "Офлайн" }} · {{ (w.price ~ " ₽") if w.price else "бесплатно" }}</p>
-    <p>{% for s in w.skills %}<span class="tag">{{ s.name }}</span> {% endfor %}</p>
-    <p>Свободно мест: {{ w.free_spots }}{% if w.avg_rating %} · ★ {{ w.avg_rating }}{% endif %}</p>
-  </div>
-{% else %}
-  <p>Подходящих воркшопов пока нет.</p>
-{% endfor %}
+<div class="grid">
+  {% for w in workshops %}
+    <div class="card">
+      <p>{% for s in w.skills %}<span class="tag">{{ s.name }}</span>{% endfor %}</p>
+      <h3><a href="/workshops/{{ w.id }}">{{ w.title }}</a></h3>
+      <p class="muted">{{ w.mentor.user.name }}</p>
+      <p class="muted">{{ w.starts_at.strftime("%d.%m.%Y %H:%M") }} · {{ "Онлайн" if w.format == "online" else "Офлайн" }}</p>
+      <div class="row">
+        <b>{{ (w.price ~ " ₽") if w.price else "Бесплатно" }}</b>
+        <span class="muted">{{ ("Мест: " ~ w.free_spots) if w.free_spots > 0 else "Мест нет" }}{% if w.avg_rating %} · <span class="star">★ {{ w.avg_rating }}</span>{% endif %}</span>
+      </div>
+    </div>
+  {% endfor %}
+</div>
+{% if not workshops %}<p class="muted">Подходящих воркшопов пока нет.</p>{% endif %}
 {% endblock %}
