@@ -3,7 +3,7 @@ from starlette.middleware.sessions import SessionMiddleware
 
 from . import models
 from .database import Base, SessionLocal, engine
-from .routers import auth, profile
+from .routers import auth, profile, workshops
 from .seed import seed_skills
 
 Base.metadata.create_all(bind=engine)
@@ -14,6 +14,7 @@ app = FastAPI(title="CampusSkill")
 app.add_middleware(SessionMiddleware, secret_key="change-me-in-production")
 app.include_router(auth.router)
 app.include_router(profile.router)
+app.include_router(workshops.router)
 
 @app.get("/health")
 def health():

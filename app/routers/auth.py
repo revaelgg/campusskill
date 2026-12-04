@@ -11,10 +11,6 @@ from ..templating import templates
 
 router = APIRouter()
 
-@router.get("/")
-def index(request: Request, user=Depends(current_user)):
-    return templates.TemplateResponse(request, "index.html", {"user": user})
-
 @router.get("/register")
 def register_form(request: Request, user=Depends(current_user)):
     return templates.TemplateResponse(

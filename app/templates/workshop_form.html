@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Новый воркшоп</h1>
+{% if error %}<p class="error">{{ error }}</p>{% endif %}
+<form method="post" action="/workshops">
+  <label>Название <input name="title" required></label>
+  <label>Описание <textarea name="description" rows="3"></textarea></label>
+  <label>Программа (каждый пункт с новой строки) <textarea name="program" rows="4"></textarea></label>
+  <label>Что нужно участникам <input name="requirements"></label>
+  <label>Дата и время <input name="starts_at" type="datetime-local" required></label>
+  <label>Длительность, минут <input name="duration_min" type="number" min="15" value="60"></label>
+  <label>Максимум участников <input name="max_participants" type="number" min="1" value="10"></label>
+  <label>Формат
+    <select name="format">
+      <option value="online">Онлайн</option>
+      <option value="offline">Офлайн</option>
+    </select>
+  </label>
+  <label>Цена, ₽ (0 = бесплатно) <input name="price" type="number" min="0" value="0"></label>
+  <p>Навыки:</p>
+  {% for s in skills %}
+    <label><input type="checkbox" name="skill_ids" value="{{ s.id }}" style="display:inline;width:auto"> {{ s.name }}</label>
+
+  {% endfor %}
+  
+<button>Опубликовать</button>
+</form>
+{% endblock %}
