@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Подтвердите запись</h1>
+{% if error %}<p class="error">{{ error }}</p>{% endif %}
+<div class="card">
+  <h3>{{ w.title }}</h3>
+  <p class="muted">{{ w.starts_at.strftime("%d.%m.%Y %H:%M") }} · {{ w.duration_min }} мин · {{ w.mentor.user.name }}</p>
+  {% if w.free_spots > 0 %}
+    <p>Свободных мест: {{ w.free_spots }}</p>
+  {% else %}
+    <p class="warn">Мест нет. Вы встанете в лист ожидания и получите место, если кто-то отменит запись.</p>
+  {% endif %}
+</div>
+<form method="post" action="/workshops/{{ w.id }}/enroll">
+  <button>Подтвердить</button> <a href="/workshops/{{ w.id }}">Отмена</a>
+</form>
+{% endblock %}
