@@ -39,6 +39,15 @@ class MentorProfile(Base):
     workshops: Mapped[list["Workshop"]] = relationship(back_populates="mentor")
     skills: Mapped[list["Skill"]] = relationship(secondary=mentor_skills)
 
+    @property
+    def reviews_count(self) -> int:
+        return sum(len(w.reviews) for w in self.workshops)
+
+    @property
+    def rating(self) -> float | None:
+        ratings = [r.rating for w in self.workshops for r in w.reviews]
+        return round(sum(ratings) / len(ratings), 1) if ratings else None
+
 class Skill(Base):
     __tablename__ = "skills"
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -64,7 +73,8 @@ class Workshop(Base):
     
     @property
     def confirmed_count(self) -> int:
-        return sum(1 for e in self.enrollments if e.status == "confirmed")
+        return sum(1 for e in self.enrollments
+                   if e.status in ("confirmed", "attended"))
 
     @property
     def free_spots(self) -> int:
