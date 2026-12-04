@@ -61,6 +61,20 @@ class Workshop(Base):
     skills: Mapped[list[Skill]] = relationship(secondary=workshop_skills)
     enrollments: Mapped[list["Enrollment"]] = relationship(back_populates="workshop")
     reviews: Mapped[list["Review"]] = relationship(back_populates="workshop")
+    
+    @property
+    def confirmed_count(self) -> int:
+        return sum(1 for e in self.enrollments if e.status == "confirmed")
+
+    @property
+    def free_spots(self) -> int:
+        return self.max_participants - self.confirmed_count
+
+    @property
+    def avg_rating(self) -> float | None:
+        if not self.reviews:
+            return None
+        return round(sum(r.rating for r in self.reviews) / len(self.reviews), 1)
 
 class Enrollment(Base):
     __tablename__ = "enrollments"
@@ -84,20 +98,3 @@ class Review(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.now)
     workshop: Mapped[Workshop] = relationship(back_populates="reviews")
     user: Mapped[User] = relationship(back_populates="reviews")
-
-
-
-
-    @property
-    def confirmed_count(self) -> int:
-        return sum(1 for e in self.enrollments if e.status == "confirmed")
-
-    @property
-    def free_spots(self) -> int:
-        return self.max_participants - self.confirmed_count
-
-    @property
-    def avg_rating(self) -> float | None:
-        if not self.reviews:
-            return None
-        return round(sum(r.rating for r in self.reviews) / len(self.reviews), 1)
