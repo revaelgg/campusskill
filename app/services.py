@@ -4,7 +4,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from .models import Enrollment, Review, User, Workshop
-from .notification import notify 
+from .notifications import notify 
 
 ACTIVE = ("confirmed", "waitlist")
 
