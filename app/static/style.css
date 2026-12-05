@@ -1,14 +1,8 @@
 :root {
-  --bg: #f4f5f8; --surface: #ffffff; --text: #16213a; --muted: #5d6882;
-  --line: #dde2ea; --accent: #3b3fd9; --accent-text: #ffffff; --tint: #e8e9fb;
-  --ok: #18794e; --warn: #9a5b00; --danger: #b00020; --radius: 12px;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #10141f; --surface: #1a2030; --text: #eef1f8; --muted: #9aa5bf;
-    --line: #2c3550; --accent: #8c90ff; --accent-text: #10141f; --tint: #252a4a;
-    --ok: #4cc38a; --warn: #e6a84a; --danger: #ff8a9b;
-  }
+  color-scheme: dark;
+  --bg: #10141f; --surface: #1a2030; --text: #eef1f8; --muted: #9aa5bf;
+  --line: #2c3550; --accent: #8c90ff; --accent-text: #10141f; --tint: #252a4a;
+  --ok: #4cc38a; --warn: #e6a84a; --danger: #ff8a9b; --radius: 12px;
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--text);
@@ -27,7 +21,7 @@ header.site { background: var(--surface); border-bottom: 1px solid var(--line);
 nav.main { display: flex; gap: 4px; flex-wrap: wrap; }
 nav.main a { padding: 6px 12px; border-radius: 8px; color: var(--text); }
 nav.main a:hover { background: var(--tint); text-decoration: none; }
-.nav-right { display: flex; gap: 12px; align-items: center; margin-left: auto; flex-wrap: wrap; }
+.nav-right { display: flex; gap: 4px; align-items: center; margin-left: auto; flex-wrap: wrap; }
 .nav-right a { color: var(--text); padding: 6px 10px; border-radius: 8px; white-space: nowrap; }
 .nav-right a:hover { background: var(--tint); text-decoration: none; }
 .nav-right a.btn { background: var(--accent); color: var(--accent-text); padding: 8px 16px; }
